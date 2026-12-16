@@ -18,6 +18,10 @@ from trolley.exceptions.malformedException import MalformedException
 from trolley.exceptions.invalidStatusException import InvalidStatusException
 from trolley.exceptions.invalidServerConnectionException import InvalidServerConnectionException
 
+# (connect, read) timeout in seconds for every API call. Without a timeout,
+# requests waits forever on a stalled connection and blocks the caller.
+DEFAULT_TIMEOUT = (10, 120)
+
 
 class Client(object):
     """
@@ -46,14 +50,16 @@ class Client(object):
                        'Trolley-Source': 'python-sdk_' + trolley.__version__
                        }
             
+            timeout = getattr(self.config, "timeout", DEFAULT_TIMEOUT)
+
             if method == "GET":
-                response = requests.get(self.config.enviroment + endpoint, headers=headers)
+                response = requests.get(self.config.enviroment + endpoint, headers=headers, timeout=timeout)
             elif method == "POST":
-                response = requests.post(self.config.enviroment + endpoint, headers=headers, json=body)
+                response = requests.post(self.config.enviroment + endpoint, headers=headers, json=body, timeout=timeout)
             elif method == "PATCH":
-                response = requests.patch(self.config.enviroment + endpoint, headers=headers, json=body)
+                response = requests.patch(self.config.enviroment + endpoint, headers=headers, json=body, timeout=timeout)
             elif method == "DELETE":
-                response = requests.delete(self.config.enviroment + endpoint, headers=headers, json=body)
+                response = requests.delete(self.config.enviroment + endpoint, headers=headers, json=body, timeout=timeout)
             else:
                 self.throw_status_code_exception(None, "Invalid Method")
             if response.status_code < 200 or response.status_code > 299:
@@ -64,8 +70,9 @@ class Client(object):
             data = json.loads(response.content.decode("utf-8"))
             return data
 
-        except requests.exceptions.RequestException:
-            raise InvalidServerConnectionException("Invalid Connection to the server")
+        except requests.exceptions.RequestException as e:
+            # Keep the original error (e.g. requests.exceptions.Timeout) as __cause__
+            raise InvalidServerConnectionException("Invalid Connection to the server") from e
 
     def request(self, method, endpoint, body=None):
         """

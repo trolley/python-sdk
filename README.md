@@ -35,6 +35,16 @@ response = client.recipient.find("R-WJniNq7PUAJetimmJ4")
 print(response.id)
 ```
 
+### Timeouts
+
+Every API call has a timeout of 10 seconds to connect and 120 seconds to read the response. Change it with `timeout` (seconds, or a `(connect, read)` tuple, as in [requests](https://requests.readthedocs.io/en/latest/user/advanced/#timeouts)):
+
+```python
+client = Configuration.gateway("ACCESS_KEY", "SECRET_KEY", timeout=(5, 60))
+```
+
+A timeout raises `InvalidServerConnectionException`. If it happens on a call that creates or changes something (for example, processing a batch), the request may still have reached Trolley: check the resource before retrying it.
+
 
 
 ## Running Tests

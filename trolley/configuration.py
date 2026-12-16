@@ -1,5 +1,5 @@
 
-from trolley.client import Client
+from trolley.client import Client, DEFAULT_TIMEOUT
 from trolley.gateway import Gateway
 from dotenv import dotenv_values
 
@@ -11,15 +11,21 @@ class Configuration(object):
     public_key = ''
     private_key = ''
     enviroment = ''
+    timeout = DEFAULT_TIMEOUT
 
-    def __init__(self, public_key="", private_key="", enviroment="production"):
+    def __init__(self, public_key="", private_key="", enviroment="production", timeout=DEFAULT_TIMEOUT):
+        """
+        timeout: seconds to wait for the API, as a number or a (connect, read)
+        tuple, passed to requests. Defaults to (10, 120). None waits forever.
+        """
         self.public_key = public_key
         self.private_key = private_key
         self.enviroment = Configuration.set_enviroment(enviroment)
+        self.timeout = timeout
 
     @staticmethod
-    def gateway(public_key, private_key, enviroment = 'production'):
-        return Gateway(Configuration(public_key, private_key, enviroment))
+    def gateway(public_key, private_key, enviroment = 'production', timeout=DEFAULT_TIMEOUT):
+        return Gateway(Configuration(public_key, private_key, enviroment, timeout))
 
     @staticmethod
     def client(config):
